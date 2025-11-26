@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>메모 수정 - NoteIt</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1773cf",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111921",
+                        "foreground-light": "#0e141b",
+                        "foreground-dark": "#f6f7f8",
+                        "subtle-light": "#e7edf3",
+                        "subtle-dark": "#2a343d"
+                    },
+                    fontFamily: { "display": ["Inter"] },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-foreground-light dark:text-foreground-dark">
+<div class="flex flex-col min-h-screen">
+    <header class="flex items-center justify-between whitespace-nowrap border-b border-subtle-light dark:border-subtle-dark px-6 py-4 sticky top-0 bg-white/80 dark:bg-background-dark/80 backdrop-blur-sm z-10">
+        <div class="flex items-center gap-4">
+            <a th:href="@{/list}" class="flex items-center gap-4">
+                <div class="text-primary size-7">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M39.475 21.6262C40.358 21.4363 40.6863 21.5589 40.7581 21.5934C40.7876 21.655 40.8547 21.857 40.8082 22.3336C40.7408 23.0255 40.4502 24.0046 39.8572 25.2301C38.6799 27.6631 36.5085 30.6631 33.5858 33.5858C30.6631 36.5085 27.6632 38.6799 25.2301 39.8572C24.0046 40.4502 23.0255 40.7407 22.3336 40.8082C21.8571 40.8547 21.6551 40.7875 21.5934 40.7581C21.5589 40.6863 21.4363 40.358 21.6262 39.475C21.8562 38.4054 22.4689 36.9657 23.5038 35.2817C24.7575 33.2417 26.5497 30.9744 28.7621 28.762C30.9744 26.5497 33.2417 24.7574 35.2817 23.5037C36.9657 22.4689 38.4054 21.8562 39.475 21.6262ZM4.41189 29.2403L18.7597 43.5881C19.8813 44.7097 21.4027 44.9179 22.7217 44.7893C24.0585 44.659 25.5148 44.1631 26.9723 43.4579C29.9052 42.0387 33.2618 39.5667 36.4142 36.4142C39.5667 33.2618 42.0387 29.9052 43.4579 26.9723C44.1631 25.5148 44.659 24.0585 44.7893 22.7217C44.9179 21.4027 44.7097 19.8813 43.5881 18.7597L29.2403 4.41187C27.8527 3.02428 25.8765 3.02573 24.2861 3.36776C22.6081 3.72863 20.7334 4.58419 18.8396 5.74801C16.4978 7.18716 13.9881 9.18353 11.5858 11.5858C9.18354 13.988 7.18717 16.4978 5.74802 18.8396C4.58421 20.7334 3.72865 22.6081 3.36778 24.2861C3.02574 25.8765 3.02429 27.8527 4.41189 29.2403Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold">NoteApp</h2>
+            </a>
+        </div>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/detail/{id}(id=${dto.id})}" class="px-4 py-2 text-sm font-medium rounded-lg text-foreground-light dark:text-foreground-dark bg-subtle-light dark:bg-subtle-dark hover:bg-subtle-light/80 dark:hover:bg-subtle-dark/80">취소</a>
+            <button form="modifyForm" type="submit" class="px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary hover:bg-primary/90">저장</button>
+        </div>
+    </header>
+
+    <form id="modifyForm" th:action="@{/modify}" th:object="${dto}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}"/>
+
+        <main class="flex-1 w-full max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="space-y-8">
+                <h1 class="text-4xl font-bold tracking-tight">메모 수정</h1>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium" for="title">제목</label>
+                        <input th:field="*{title}" type="text" class="block w-full px-3 py-2 mt-1 border rounded-md shadow-sm sm:text-sm"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium" for="content">내용</label>
+                        <textarea th:field="*{content}" rows="6" class="block w-full px-3 py-2 mt-1 border rounded-md shadow-sm sm:text-sm"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-sm font-medium" for="writer">작성자</label>
+                            <input th:field="*{writer}" type="text" class="block w-full px-3 py-2 mt-1 border rounded-md shadow-sm bg-subtle-light/50 sm:text-sm" readonly/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium" for="regDate">작성일자</label>
+                            <input th:value="${#temporals.format(dto.regDate, 'yyyy-MM-dd')}" type="text" class="block w-full px-3 py-2 mt-1 border rounded-md shadow-sm bg-subtle-light/50 sm:text-sm" readonly/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">사진</label>
+                        <div class="flex items-center gap-4 mt-2">
+                            <div id="image_container" class="w-32 h-32 overflow-hidden rounded-lg border border-subtle-light flex-shrink-0">
+                                <th:block th:if="${dto.url != null}">
+                                    <img th:src="${dto.url}" alt="current image" class="object-cover w-full h-full"/>
+                                </th:block>
+                                <th:block th:unless="${dto.url != null}">
+                                    <span class="flex items-center justify-center w-full h-full text-gray-400">No Image</span>
+                                </th:block>
+                            </div>
+                            <label for="file-upload" class="flex items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-subtle-light dark:border-subtle-dark cursor-pointer hover:bg-subtle-light/50">
+                                <div class="text-center">
+                                    <span class="mx-auto text-4xl material-symbols-outlined text-foreground-light/50">upload_file</span>
+                                    <p class="mt-2 text-sm text-foreground-light/70"><span class="font-semibold text-primary">클릭하여 업로드</span> 또는 드래그 앤 드롭</p>
+                                </div>
+                            </label>
+                            <input id="file-upload" type="file" accept="image/*" name="img" class="sr-only" onchange="setThumbnail(event);"/>
+                            <input type='hidden' name='url' id='url' th:value="*{url}"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </form>
+</div>
+
+<script>
+    function sendFile(file) {
+        let form_data = new FormData();
+        form_data.append('file', file);
+        $.ajax({
+            data: form_data, type: "POST", url: '/image', cache: false, contentType: false,
+            enctype: 'multipart/form-data', processData: false,
+            success: function (url) {
+                $('#url').val(url);
+            }
+        });
+    }
+
+    function setThumbnail(e) {
+        let files = e.target.files;
+        let filesArr = Array.prototype.slice.call(files);
+
+        filesArr.forEach(function(f) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let img = document.createElement("img");
+                img.setAttribute("src", e.target.result);
+                img.setAttribute("class", "object-cover w-full h-full");
+                $("#image_container").empty().append(img);
+                sendFile(f);
+            };
+            reader.readAsDataURL(f);
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NoteMaster - 회원가입</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+    <style>
+        /* (새 디자인의 style 태그 내용은 여기에 그대로 복사) */
+        .input-focus-effect { transition: all 0.3s ease-in-out; border-color: #d1d5db; box-shadow: 0 0 0 0 rgba(23, 115, 208, 0); }
+        .input-focus-effect:focus { outline: none; border-color: #1773cf; box-shadow: 0 4px 6px -1px rgba(23, 115, 208, 0.1), 0 2px 4px -2px rgba(23, 115, 208, 0.1); transform: translateY(-2px); }
+        .button-animation { transition: all 0.3s ease-in-out; }
+        .button-animation:hover { transform: translateY(-1px); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+        .button-animation:active { transform: translateY(0); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#1773cf", "background-light": "#f6f7f8", "background-dark": "#111921" },
+                    fontFamily: { "display": ["Inter"] },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="flex flex-col min-h-screen">
+    <header class="w-full">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/}" class="flex items-center gap-3">
+                    <div class="text-primary h-8 w-8"></div>
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">NoteMaster</h1>
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a th:href="@{/login}" class="button-animation px-4 py-2 text-sm font-medium rounded-lg bg-gray-200/50 dark:bg-gray-700/50 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    Log in
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-md space-y-8 bg-white dark:bg-background-dark/50 p-12 rounded-3xl shadow-xl">
+            <div>
+                <h2 class="mt-6 text-center text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                    회원가입
+                </h2>
+                <p class="mt-4 text-center text-lg text-gray-600 dark:text-gray-300">
+                    오늘 바로 여정을 시작하세요.
+                </p>
+            </div>
+
+            <form th:action="@{/signup}" th:object="${memberDto}" class="mt-8 w-full" method="POST">
+                <div class="space-y-6">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">이메일</label>
+                        <input type="email" th:field="*{email}"
+                               class="input-focus-effect relative block w-full appearance-none rounded-xl border-2 px-4 py-3 text-lg placeholder-gray-500"
+                               placeholder="Email address" required/>
+                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 text-sm mt-1"></p>
+                    </div>
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">이름</label>
+                        <input type="text" th:field="*{name}"
+                               class="input-focus-effect relative block w-full appearance-none rounded-xl border-2 px-4 py-3 text-lg placeholder-gray-500"
+                               placeholder="Your Name" required/>
+                        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-red-500 text-sm mt-1"></p>
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">비밀번호</label>
+                        <input type="password" th:field="*{password}"
+                               class="input-focus-effect relative block w-full appearance-none rounded-xl border-2 px-4 py-3 text-lg placeholder-gray-500"
+                               placeholder="Password" required/>
+                        <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-red-500 text-sm mt-1"></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-col gap-4">
+                    <button type="submit"
+                            class="button-animation group relative flex w-full justify-center rounded-xl border border-transparent bg-primary py-3 px-4 text-lg font-semibold text-white hover:bg-primary/90">
+                        회원가입
+                    </button>
+                    <button type="button" onclick="location.href='/list'"
+                            class="button-animation group relative flex w-full justify-center rounded-xl border-2 border-gray-300 dark:border-gray-600 bg-transparent py-3 px-4 text-lg font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        취소
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

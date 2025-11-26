@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NoteIt - My Notes</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1773cf",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111921",
+                    },
+                    fontFamily: { "display": ["Inter"] },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+<div class="flex min-h-screen">
+    <aside class="w-64 p-6 border-r border-primary/20 dark:border-primary/30 bg-white dark:bg-gray-900 flex-shrink-0">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="text-primary size-7">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path></svg>
+            </div>
+            <h1 class="text-xl font-bold text-gray-900 dark:text-white">NoteIt</h1>
+        </div>
+        <nav>
+            <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase">Categories</h3>
+            <ul>
+                <li>
+                    <a th:href="@{/list(filter='all')}"
+                       class="flex items-center gap-3 p-2 rounded-md"
+                       th:classappend="${request.filter == 'all' ? 'text-gray-700 dark:text-gray-300 bg-primary/10 dark:bg-primary/20 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}">
+                        <svg fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px"><path d="M88,96a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H96A8,8,0,0,1,88,96Zm8,40h64a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16Zm32,16H96a8,8,0,0,0,0,16h32a8,8,0,0,0,0-16ZM224,48V156.69A15.86,15.86,0,0,1,219.31,168L168,219.31A15.86,15.86,0,0,1,156.69,224H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H152V160a8,8,0,0,1,8-8h48V48H48Zm120-40v28.7L196.69,168Z"></path></svg>
+                        <span>All Notes</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/list(filter='public')}"
+                       class="flex items-center gap-3 p-2 rounded-md"
+                       th:classappend="${request.filter == 'public' ? 'text-gray-700 dark:text-gray-300 bg-primary/10 dark:bg-primary/20 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}">
+                        <svg fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px"><path d="M232,80v120a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H128a8,8,0,0,1,0,16H40V200H216V80ZM144,88a8,8,0,0,0-16,0v8h-8a24,24,0,0,0-48,0,8,8,0,0,0,16,0,8,8,0,0,1,16,0v8h-8a8,8,0,0,0,0,16h24V88Z"></path></svg>
+                        <span>Open Text</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/list(filter='private')}"
+                       class="flex items-center gap-3 p-2 rounded-md"
+                       th:classappend="${request.filter == 'private' ? 'text-gray-700 dark:text-gray-300 bg-primary/10 dark:bg-primary/20 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}">
+                        <svg fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96v96a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,80a16,16,0,1,1,16-16A16,16,0,0,1,128,160ZM96,80V56a32,32,0,0,1,64,0V80Z"></path></svg>
+                        <span>Closed Text</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="flex-grow flex flex-col">
+        <main class="flex-grow w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">메모 목록</h2>
+                <div class="flex items-center gap-4">
+                    <th:block th:if="${session.member != null}">
+                        <span th:text="|${session.member.name}님|" class="font-semibold text-gray-800 dark:text-gray-200"></span>
+                        <a th:href="@{/logout}" class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-200/50 dark:bg-gray-700/50 hover:bg-gray-200 dark:hover:bg-gray-700">로그아웃</a>
+                    </th:block>
+                    <th:block th:unless="${session.member != null}">
+                        <a th:href="@{/login}" class="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:bg-primary/90">로그인</a>
+                    </th:block>
+                </div>
+            </div>
+
+            <div th:if="${msg}" class="p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400" role="alert">
+                <span class="font-medium" th:text="${msg}"></span>
+            </div>
+
+            <form class="flex items-center gap-2 mb-6" method="get" th:action="@{/list}">
+                <input type="hidden" name="page" value="1"/>
+                <input type="hidden" name="filter" th:value="${request.filter}"/> <select name="type" class="form-select rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:ring-primary focus:border-primary">
+                <option value="a" th:selected="${request.type=='a'}">전체</option>
+                <option value="t" th:selected="${request.type=='t'}">제목</option>
+                <option value="c" th:selected="${request.type=='c'}">내용</option>
+                <option value="w" th:selected="${request.type=='w'}">작성자</option>
+            </select>
+                <input type="text" name="keyword" th:value="${request.keyword}" placeholder="검색어 입력" class="form-input w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:ring-primary focus:border-primary"/>
+                <button type="submit" class="px-4 py-2 rounded-md bg-primary text-white font-semibold hover:bg-primary/90 flex-shrink-0">검색</button>
+            </form>
+            <div class="space-y-4">
+                <a th:each="item, status : ${result.dtoList}" th:href="@{/detail/{id}(id=${item.id})}"
+                   class="block p-4 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md border border-gray-200/80 dark:border-gray-700/50"
+                   th:classappend="${status.odd} ? 'bg-white dark:bg-gray-800/50' : 'bg-gray-50/50 dark:bg-gray-800/80'">
+
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center justify-center rounded-lg bg-primary/10 dark:bg-primary/20 shrink-0 size-12 text-primary">
+                            <svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px"><path d="M88,96a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H96A8,8,0,0,1,88,96Zm8,40h64a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16Zm32,16H96a8,8,0,0,0,0,16h32a8,8,0,0,0,0-16ZM224,48V156.69A15.86,15.86,0,0,1,219.31,168L168,219.31A15.86,15.86,0,0,1,156.69,224H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H152V160a8,8,0,0,1,8-8h48V48H48Zm120-40v28.7L196.69,168Z"></path></svg>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-2">
+                                <p class="font-medium text-gray-900 dark:text-white" th:text="${item.title}">메모 제목</p>
+                                <span th:if="${item.privatePost}" class="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                                    비공개
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 truncate" th:text="${item.content}">메모 내용 미리보기...</p>
+                            <div class="text-xs text-gray-400 dark:text-gray-500 mt-1 flex gap-4">
+                                <span th:text="|작성자: ${item.writer}|"></span>
+                                <span th:text="|작성일: ${#temporals.format(item.regDate, 'yyyy-MM-dd')}|"></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="flex justify-center mt-8" th:if="${result.totalPage > 1}">
+                <ul class="flex items-center -space-x-px h-10 text-base">
+                    <li th:if="${result.prev}">
+                        <a th:href="@{/list(page=${result.start-1}, type=${request.type}, keyword=${request.keyword}, filter=${request.filter})}"
+                           class="flex items-center justify-center px-4 h-10 ms-0 leading-tight text-gray-500 bg-white border border-e-0 border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-gray-700">
+                            Previous
+                        </a>
+                    </li>
+                    <li th:each="page: ${result.pageList}">
+                        <a th:href="@{/list(page=${page}, type=${request.type}, keyword=${request.keyword}, filter=${request.filter})}"
+                           th:classappend="${result.page == page} ? 'text-primary border-primary bg-primary/10' : 'text-gray-500 bg-white border-gray-300'"
+                           class="flex items-center justify-center px-4 h-10 leading-tight border hover:bg-gray-100 hover:text-gray-700"
+                           th:text="${page}">1</a>
+                    </li>
+                    <li th:if="${result.next}">
+                        <a th:href="@{/list(page=${result.end+1}, type=${request.type}, keyword=${request.keyword}, filter=${request.filter})}"
+                           class="flex items-center justify-center px-4 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-gray-700">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </main>
+
+        <div class="sticky bottom-0 right-0 p-6 flex justify-end">
+            <a th:href="@{/write}" class="flex items-center justify-center size-14 bg-amber-500 text-white rounded-full shadow-xl hover:bg-amber-600 transition-all duration-200 hover:scale-110 active:scale-100">
+                <svg fill="currentColor" height="28" viewBox="0 0 256 256" width="28"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title th:text="|${dto.title} - NoteApp|">상세보기 - NoteApp</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1773cf",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111921",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .preserve-whitespace { white-space: pre-wrap; }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-foreground-light dark:text-foreground-dark">
+<div class="flex flex-col min-h-screen">
+    <header class="flex items-center justify-between whitespace-nowrap border-b border-subtle-light dark:border-subtle-dark px-6 py-4 sticky top-0 bg-white/80 dark:bg-background-dark/80 backdrop-blur-sm z-10">
+        <div class="flex items-center gap-4">
+            <a th:href="@{/list}" class="flex items-center gap-4">
+                <div class="text-primary size-7"></div>
+                <h2 class="text-xl font-bold">NoteApp</h2>
+            </a>
+        </div>
+
+        <div class="flex items-center gap-4" th:if="${session.member != null and session.member.email == dto.email}">
+            <a th:href="@{/modify/{id}(id=${dto.id})}" class="flex items-center justify-center rounded-lg h-10 w-10 bg-subtle-light dark:bg-subtle-dark hover:bg-primary/20 dark:hover:bg-primary/30" title="수정">
+                <svg fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
+            </a>
+            <button type="button" th:onclick="|del(${dto.id})|" class="flex items-center justify-center rounded-lg h-10 w-10 bg-subtle-light dark:bg-subtle-dark hover:bg-red-500/20" title="삭제">
+                <svg class="text-red-500" fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"></path></svg>
+            </button>
+        </div>
+
+    </header>
+    <main class="flex-1 w-full max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="space-y-6">
+            <h1 class="text-4xl font-bold tracking-tight" th:text="${dto.title}"></h1>
+            <p class="text-base text-foreground-light/70 dark:text-foreground-dark/70"
+               th:text="|By ${dto.writer} · ${#temporals.format(dto.regDate, 'yyyy년 MM월 dd일')}|"></p>
+
+            <div class="mt-2">
+                <span th:if="${!dto.privatePost}" class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                    공개 글
+                </span>
+                <span th:if="${dto.privatePost}" class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                    비공개 글
+                </span>
+            </div>
+
+            <p class="text-lg leading-relaxed preserve-whitespace" th:text="${dto.content}"></p>
+
+            <th:block th:if="${dto.url != null and dto.fileType != null}">
+                <div th:if="${dto.fileType == 'image'}" class="w-full overflow-hidden rounded-xl mt-6">
+                    <img th:src="${dto.url}" class="w-full h-full object-cover" alt="첨부 이미지">
+                </div>
+                <div th:if="${dto.fileType == 'video'}" class="w-full overflow-hidden rounded-xl aspect-video mt-6">
+                    <video th:src="${dto.url}" class="w-full h-full object-cover" controls></video>
+                </div>
+            </th:block>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    function del(id) {
+        if (!confirm('정말로 삭제하시겠습니까?')) {
+            return;
+        }
+        let jsonData = {'id': id};
+        $.ajax({
+            type: "POST",
+            url: "/remove",
+            contentType: "application/json; charset=utf-8",
+            data: JSON.stringify(jsonData),
+            success: function(data, status, xhr) {
+                alert(data.msg);
+                window.location.replace('/list');
+            },
+            error: function(xhr, status, error) {
+                console.log("error: " + error);
+                alert('삭제 처리 중 오류가 발생했습니다.');
+            }
+        });
+    }
+</script>
+</body>
+</html>
